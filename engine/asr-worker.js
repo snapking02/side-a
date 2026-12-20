@@ -53,8 +53,8 @@ async function start(id) { S = { id, buf: new Float32Array(SR * 4), base: 0, n: 
 function push(x) { const need = S.n - S.base + x.length; if (need > S.buf.length) { const b = new Float32Array(need * 2); b.set(S.buf.subarray(0, S.n - S.base)); S.buf = b; } S.buf.set(x, S.n - S.base); S.n += x.length; }
 const ends = /[.?!]$/;
 function emit(id) { const w = tok[id], f = S.frame, c = S.cur, gap = f - S.last;
-  if (c && w[0] === '▁' && ((gap > 25 && c.x.length > 1) || (ends.test(c.x) && c.x.length > 140) || c.x.length > 420)) { S.segs.push({ t: c.t, x: c.x.trim() }); S.cur = null; }
-  if (!S.cur) S.cur = { t: Math.round(f * .04 * 10) / 10, x: '' }; S.cur.x += w.replace(/▁/g, ' '); S.last = f; }
+  if (c && w[0] === '▁' && ((gap > 25 && c.x.length > 1) || (ends.test(c.x) && c.x.length > 140) || c.x.length > 420)) { S.segs.push({ t: c.t, x: c.x.trim(), w: c.w }); S.cur = null; }
+  if (!S.cur) S.cur = { t: Math.round(f * .04 * 10) / 10, x: '', w: [] }; S.cur.x += w.replace(/▁/g, ' '); const W = S.cur.w; if (w[0] === '▁' || !W.length) W.push([f * .04, w.replace(/▁/g, '')]); else W.at(-1)[1] += w; S.last = f; }
 async function pump(final) {
   const size = s => s < 0 ? -s - 1 : s, get = i => { i = size(i); if (i >= S.n) i = final ? Math.max(0, 2 * S.n - 1 - i) : S.n - 1; return S.buf[i - S.base] || 0; };
   const ready = () => final ? Math.floor((S.n + HOP / 2) / HOP) : Math.floor((S.n - WIN / 2 - HOP / 2) / HOP) + 1;
@@ -68,5 +68,44 @@ async function pump(final) {
     postMessage({ type: 'partial', id: S.id, segs: S.segs, tail: S.cur && { t: S.cur.t, x: S.cur.x.trim() }, at: S.feat / 100 });
   }
 }
-async function end() { push(new Float32Array(SR * 2.8)); await pump(true); if (S.cur && S.cur.x.trim()) S.segs.push({ t: S.cur.t, x: S.cur.x.trim() }); const r = { type: 'done', id: S.id, segs: S.segs }; S = null; postMessage(r); }
-onmessage = ({ data: m }) => { chain = chain.then(() => m.type === 'load' ? load(m) : m.type === 'start' ? start(m.id) : m.type === 'pcm' ? S && (push(m.data), pump(false)) : m.type === 'end' ? S && end() : m.type === 'drop' ? void (S = null) : 0).catch(e => postMessage({ type: 'error', message: String(e && e.message || e) })); };
+async function end() { push(new Float32Array(SR * 2.8)); await pump(true); if (S.cur && S.cur.x.trim()) S.segs.push({ t: S.cur.t, x: S.cur.x.trim(), w: S.cur.w }); const r = { type: 'done', id: S.id, segs: S.segs }; S = null; postMessage(r); }
+/* Who spoke when: pyannote segmentation-3.0 (MIT) + 3D-Speaker CAM++ embeddings (Apache-2.0) + average-link clustering */
+let seg = null, spk = null; const SET = [[], [0], [1], [2], [0, 1], [0, 2], [1, 2]], FS = 270;
+const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }, unit = v => { const n = Math.sqrt(cos(v, v)) || 1; return v.map(x => x / n); };
+async function embed(x, ranges) {
+  let n = 0; for (const [a, b] of ranges) n += b - a; n = Math.min(n, SR * 12); const y = new Float32Array(n); let k = 0; for (const [a, b] of ranges) { if (k >= n) break; const p = x.subarray(a, Math.min(b, a + n - k)); y.set(p, k); k += p.length; }
+  const F = Math.floor((n + HOP / 2) / HOP), f = new Float32Array(F * MEL), get = i => y[i < 0 ? -i - 1 : i >= n ? 2 * n - 1 - i : i] || 0; for (let i = 0; i < F; i++) fbank(get, i, f, i * MEL);
+  for (let b = 0; b < MEL; b++) { let m = 0; for (let i = 0; i < F; i++) m += f[i * MEL + b]; m /= F; for (let i = 0; i < F; i++) f[i * MEL + b] -= m; }
+  return unit(Array.from((await spk.run({ x: new ort.Tensor('float32', f, [1, F, MEL]) })).embedding.data));
+}
+async function who(m) {
+  const tick = () => {}, o = { executionProviders: ['wasm'] };
+  if (!seg) { seg = await ort.InferenceSession.create(await grab(m.model[0], m.cache, tick), o); spk = await ort.InferenceSession.create(await grab(m.model[1], m.cache, tick), o); }
+  const x = m.data, N = SR * 10, parts = [], wins = Math.max(1, Math.ceil((x.length - SR) / N));
+  for (let w = 0; w < wins; w++) {
+    const c = new Float32Array(N); c.set(x.subarray(w * N, (w + 1) * N)); { const q = Float32Array.from(c, Math.abs).sort()[Math.floor(N * .97)], g = Math.min(30, .25 / (q || 1)); if (g > 1) for (let i = 0; i < N; i++) c[i] = Math.max(-1, Math.min(1, c[i] * g)); } const y = (await seg.run({ x: new ort.Tensor('float32', c, [1, 1, N]) })).y, T = y.dims[1], cls = new Uint8Array(T);
+    for (let f = 0; f < T; f++) { let b = 0; for (let k = 1; k < 7; k++) if (y.data[f * 7 + k] > y.data[f * 7 + b]) b = k; cls[f] = b; }
+    for (let s = 0; s < 3; s++) { const all = [], solo = []; for (const [out, ok] of [[all, c => SET[c].includes(s)], [solo, c => SET[c].length === 1 && SET[c][0] === s]]) { let a = -1; for (let f = 0; f <= T; f++) { const on = f < T && ok(cls[f]); if (on && a < 0) a = f; if (!on && a >= 0) { out.push([w * N + a * FS, Math.min(x.length, w * N + f * FS + 360)]); a = -1; } } }
+      const len = solo.reduce((z, r) => z + r[1] - r[0], 0); if (all.length) parts.push({ all, len, e: len > SR * .5 ? await embed(x, solo) : null }); }
+    postMessage({ type: 'whoat', id: m.id, p: (w + 1) / wins });
+  }
+  // average-link clustering on the parts with enough clean speech
+  let cl = parts.filter(p => p.e && p.len > SR * 1.2).map(p => ({ p: [p] })); if (!cl.length) cl = parts.filter(p => p.e).slice(0, 1).map(p => ({ p: [p] }));
+  const want = m.speakers || 0, TH = m.threshold || .55;
+  const M = cl.map(a => cl.map(b => cos(a.p[0].e, b.p[0].e)));
+  for (;;) { let best = -2, bi = 0, bj = 0; for (let i = 0; i < cl.length; i++) for (let j = i + 1; j < cl.length; j++) if (M[i][j] > best) { best = M[i][j]; bi = i; bj = j; }
+    if (cl.length < 2 || best < TH || cl.length <= want) break;
+    const a = cl[bi].p.length, b = cl[bj].p.length; for (let k = 0; k < cl.length; k++) M[bi][k] = M[k][bi] = (M[bi][k] * a + M[bj][k] * b) / (a + b); cl[bi].p.push(...cl[bj].p); cl.splice(bj, 1); M.splice(bj, 1); for (const r of M) r.splice(bj, 1); }
+  // drop crumbs, then the smallest groups, until the asked number is left: their speech goes to the nearest voice
+  const sum = c => c.p.reduce((z, p) => z + p.len, 0), totalLen = cl.reduce((z, c) => z + sum(c), 0); cl.sort((a, b) => sum(b) - sum(a));
+  while (cl.length > 1 && (want ? cl.length > want : sum(cl.at(-1)) < Math.max(SR * 2, totalLen * .02))) cl.pop();
+  const mid = cl.map(c => unit(c.p.reduce((z, p) => z.map((v, i) => v + p.e[i] * Math.sqrt(p.len)), new Array(192).fill(0)))); const turns = [];
+  for (const p of parts) { let k = cl.findIndex(c => c.p.includes(p)); if (k < 0 && p.e) k = mid.reduce((b, v, i) => cos(v, p.e) > cos(mid[b], p.e) ? i : b, 0); if (k >= 0) for (const [a, b] of p.all) turns.push([a / SR, b / SR, k]); }
+  // give each word to the speaker who covers it, smooth single stray words, cut lines at changes
+  const at = t => { let b = -1, d = 1e9; for (const [p, q, k] of turns) { const g = t < p ? p - t : t > q ? t - q : 0, v = g || (q - p) / 1e6; if (v < d) { d = v; b = k; } } return b; };
+  const words = []; m.segs.forEach((g, i) => (g.w && g.w.length ? g.w : [[g.t, g.x]]).forEach(([t, x], j) => words.push({ t, x, g: i, k: at(Math.max(0, t - .12)) })));
+  for (let i = 1; i < words.length - 1; i++) if (words[i].k !== words[i - 1].k && words[i].k !== words[i + 1].k && words[i + 1].k === words[i - 1].k) words[i].k = words[i - 1].k;
+  const out = [], nm = new Map(); for (const w of words) { const l = out.at(-1); if (!nm.has(w.k)) nm.set(w.k, nm.size + 1); if (l && l.g === w.g && l.k === w.k) l.x += ' ' + w.x; else out.push({ t: Math.round(w.t * 10) / 10, x: w.x, g: w.g, k: w.k }); }
+  postMessage({ type: 'who', id: m.id, speakers: nm.size, sims: m.debug && cl.map(c => c.p.length), segs: out.map(l => ({ t: l.t, s: 'דובר ' + nm.get(l.k), x: l.x })) });
+}
+onmessage = ({ data: m }) => { chain = chain.then(() => m.type === 'load' ? load(m) : m.type === 'start' ? start(m.id) : m.type === 'pcm' ? S && (push(m.data), pump(false)) : m.type === 'end' ? S && end() : m.type === 'who' ? who(m) : m.type === 'drop' ? void (S = null) : 0).catch(e => postMessage({ type: 'error', message: String(e && e.message || e) })); };
