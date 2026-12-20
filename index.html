@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>צד א׳</title>
+<meta name="description" content="הקלטה ותמלול בעברית על הטלפון עצמו. בלי שרת, בלי מנוי.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a756f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="צד א׳"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#19171f);--ink:light-dark(#23202b,#f5f2f7);--soft:light-dark(#f1eff4,#2a2733);--mute:light-dark(#625d6e,#b9b3c4);--line:light-dark(#cfcad8,#474255);--red:#d4361e;--teal:#0a756f;--yel:#ffc928;--d:Karantina,"Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font:700 60px/.85 var(--d)}h2{font:700 34px/1 var(--d);margin:26px 0 12px}.w{max-width:760px;margin:auto;padding:0 18px}
+button,input,a.b{font:inherit;color:inherit;border-radius:4px;min-height:44px}button,a.b{border:0;padding:9px 16px;font-weight:700;background:var(--soft);cursor:pointer;text-decoration:none;display:inline-block}.go{background:var(--yel)!important;color:#23202b!important}
+input{width:100%;padding:9px 12px;border:1.5px solid var(--line);background:var(--bg);font-size:17px}.m{color:var(--mute);font-size:15px}.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+header{background:var(--teal);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 26px;transition:background .3s}.rec header{background:var(--red)}
+.hd{display:flex;justify-content:space-between;align-items:center}#clock{font:700 44px/1 var(--d);font-variant-numeric:tabular-nums}
+svg{display:block;width:min(100%,400px);margin:16px auto}.reel{transform-box:fill-box;transform-origin:center}.rec .reel{animation:s 2s linear infinite}@keyframes s{to{transform:rotate(-360deg)}}
+#go{display:block;width:min(100%,400px);margin:auto;min-height:76px;font:700 36px/1 var(--d);background:#fff;color:#23202b}#lev{height:8px;width:min(100%,400px);margin:12px auto 0;background:#0003}#lev i{display:block;height:100%;width:0;background:var(--yel)}
+#msg{text-align:center;margin-top:10px;font-weight:600}#live{min-height:40vh;padding:20px 0;font-size:21px;line-height:1.5}#live .tail{color:var(--mute)}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;text-align:start;width:100%;min-height:64px;margin-bottom:5px;color:#fff;background:var(--red)}.sp b{font:700 27px/1.05 var(--d);overflow-wrap:anywhere}.sp span,.sp i{font:400 15px/1.4 Assistant,Arial}.sp i{grid-column:1/-1}.c1{background:var(--teal)}.c2{background:var(--yel);color:#23202b}.c3{background:#4a4359}
+#ttl{font:700 36px/1.1 var(--d);border-color:transparent;padding:4px 0}audio{width:100%;margin:12px 0}.sg{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.sg button{padding:0;min-height:32px;background:none;color:var(--teal);font-size:15px;text-align:start}.sg p:focus{outline:2px dashed var(--line)}
+@media (prefers-color-scheme:dark){.sg button{color:var(--yel)}}
+footer{padding:30px 0 calc(40px + env(safe-area-inset-bottom))}footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="hd"><h1>צד א׳</h1><span id="clock">0:00</span></div>
+<svg viewBox="0 0 400 250" role="img" aria-label="קלטת"><rect x="4" y="8" width="392" height="240" rx="14" fill="#0004"/><rect x="4" y="2" width="392" height="240" rx="14" fill="#23202b"/><rect x="26" y="20" width="348" height="158" rx="7" fill="#fff"/><path d="M26 92h348v22H26z" fill="#d4361e"/><path d="M26 114h348v22H26z" fill="#ffc928"/><path d="M26 136h348v22H26z" fill="#0a756f"/><path d="M42 72h316" stroke="#cfcad8" stroke-width="2"/><text id="lab" x="358" y="62" font-family="Karantina,Arial" font-weight="700" font-size="32" fill="#23202b" direction="rtl">קלטת חדשה</text><rect x="86" y="92" width="228" height="66" rx="33" fill="#23202b"/><rect x="160" y="103" width="80" height="44" rx="4" fill="#57506a"/><path d="M160 103h34q12 22 0 44h-34z" fill="#8a3b22"/><g id="reels"></g><path d="M92 242l12-44h192l12 44z" fill="#3b3647"/><circle cx="130" cy="224" r="7" fill="#19171f"/><circle cx="270" cy="224" r="7" fill="#19171f"/></svg>
+<button id="go">להקליט</button><div id="lev" hidden><i></i></div><p id="msg" role="status"></p></div></header>
+<main class="w">
+<section id="vlive" hidden><div id="live" aria-live="off"></div></section>
+<section id="vlist"><h2>הארכיון</h2><input id="q" type="search" placeholder="חיפוש בכל התמלולים" aria-label="חיפוש"><div id="list" style="margin:14px 0"></div>
+<label class="b" style="font-weight:700;cursor:pointer">לתמלל קובץ קיים<input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav" style="margin-top:6px"></label></section>
+<section id="vitem" hidden><button id="back" style="margin-top:18px">חזרה לארכיון</button><input id="ttl" aria-label="שם ההקלטה" style="margin-top:10px"><p class="m" id="meta"></p><audio id="au" controls preload="metadata"></audio>
+<div class="r"><button class="go" id="side">לסכם בצד ב׳</button><button id="share">לשתף</button><button id="dl">להוריד שמע</button><button id="del">למחוק</button></div><p class="m" id="hint" role="status" style="margin-top:8px"></p><div id="segs" style="margin-top:14px"></div></section>
+<footer class="m"><p>ההקלטות והתמלולים נשמרים רק במכשיר הזה. מחיקת נתוני האתר תמחק גם אותם.</p><p>מודל עברי: zipformer2-66m-streaming-he מאת יעקב קולני, על בסיס ההקלטות של <a href="https://www.ivrit.ai">ivrit.ai</a>, ברישיון CC BY 4.0.</p></footer>
+</main>
+<script>
+{
+const SIDE='https://claude.ai/artifact/Uj3AY9X9zNF5P7XDqE991C',$=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+for(const x of[122,278])$('reels').insertAdjacentHTML('beforeend',`<g class="reel"><circle cx="${x}" cy="125" r="22" fill="#fff"/><circle cx="${x}" cy="125" r="11" fill="#23202b"/>${[0,60,120,180,240,300].map(a=>`<path d="M${x-2.5} 106h5v9h-5z" fill="#23202b" transform="rotate(${a} ${x} 125)"/>`).join('')}</g>`);
+const clock=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s},msg=t=>$('msg').textContent=t||'';
+const when=d=>new Date(d).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+/* storage: recs {id,title,at,dur,segs,mime,live}, audio {key:[id,n],blob} */
+const dbp=new Promise((ok,no)=>{const r=indexedDB.open('side-a',1);r.onupgradeneeded=()=>{r.result.createObjectStore('recs',{keyPath:'id'});r.result.createObjectStore('audio')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(s,m,f)=>{const d=await dbp;return new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const range=id=>IDBKeyRange.bound([id,0],[id,1e9]),saveRec=r=>tx('recs','readwrite',s=>s.put(r)),all=()=>tx('recs','readonly',s=>s.getAll()),audio=id=>tx('audio','readonly',s=>s.getAll(range(id)));
+/* engine */
+let W=null,ready=null,loaded=false;const L=new Set,B=new URL('engine/',location.href).href;
+const engine=()=>ready||(ready=new Promise((ok,no)=>{W=new Worker(B+'asr-worker.js',{type:'module'});W.onerror=e=>W.onmessage({data:{type:'error',message:e.message}});W.onmessage=({data:m})=>{if(m.type==='progress'){if(m.got/m.total<.99)msg('מוריד את מנוע התמלול, פעם אחת בלבד: '+Math.round(m.got/m.total*100)+'%')}else if(m.type==='ready'){loaded=true;msg('');ok()}else if(m.type==='error'&&!loaded){W.terminate();W=null;ready=null;no(m)}for(const f of[...L])f(m)};W.postMessage({type:'load',cache:'side-a-asr-1',model:[[0,1,2].map(i=>B+'enc'+i+'.bin'),[B+'dec.bin'],[B+'joi.bin'],[B+'tokens.txt']]})}));
+/* recording */
+let R=null;
+const worklet=URL.createObjectURL(new Blob([`registerProcessor('tap',class extends AudioWorkletProcessor{constructor(){super();this.p=0;this.b=[];this.s=0;this.c=0}process(i){const x=i[0][0];if(!x)return true;const k=sampleRate/16000;for(let j=0;j<x.length;j++){this.s+=x[j];this.c++;this.p++;if(this.p>=k){this.b.push(this.s/this.c);this.s=0;this.c=0;this.p-=k}}if(this.b.length>=3200){const f=Float32Array.from(this.b);this.b=[];this.port.postMessage(f,[f.buffer])}return true}})`],{type:'text/javascript'}));
+const title=(segs,at)=>{const w=segs.map(s=>s.x).join(' ').replace(/[.,?!]/g,'').split(/\s+/).filter(Boolean).slice(0,5).join(' ');return w||'הקלטה '+when(at)};
+const draw=(segs,tail)=>{$('live').replaceChildren(...segs.map(s=>el('p','',s.x)),...(tail?[el('p','tail',tail.x)]:[]));if(segs.length||tail)scrollTo(0,document.body.scrollHeight)};
+const begin=async()=>{let st;const ac=new(self.AudioContext||self.webkitAudioContext)();ac.resume();
+ try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true,channelCount:1}})}catch(e){ac.close();msg(e.name==='NotAllowedError'?'אין אישור למיקרופון. מאשרים בהגדרות האתר ומנסים שוב.':'לא נמצא מיקרופון פנוי.');return}
+ const id=Date.now().toString(36),at=Date.now(),r={id,title:'הקלטה '+when(at),at,dur:0,segs:[],live:true};R={r,st,ac,n:0,q:[],t0:at,tail:null,fed:0,lost:0};const me=R;
+ document.body.classList.add('rec');$('go').textContent='לעצור';$('lev').hidden=false;$('vlist').hidden=$('vitem').hidden=true;$('vlive').hidden=false;$('live').replaceChildren(el('p','tail','מקשיב…'));navigator.storage?.persist?.();
+ try{me.lock=await navigator.wakeLock?.request('screen')}catch{}
+ await saveRec(r);const mt=['audio/mp4','audio/webm;codecs=opus'].find(t=>self.MediaRecorder&&MediaRecorder.isTypeSupported(t));r.mime=mt;me.mr=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:64000}:{});me.writes=Promise.resolve();me.mr.ondataavailable=e=>{if(e.data.size){const k=me.n++;me.writes=me.writes.then(()=>tx('audio','readwrite',s=>s.put(e.data,[id,k]))).catch(()=>msg('נגמר המקום במכשיר. כדאי לעצור.'))}};me.mr.start(4000);
+ await ac.audioWorklet.addModule(worklet);const src=ac.createMediaStreamSource(st),node=new AudioWorkletNode(ac,'tap'),mute=ac.createGain();mute.gain.value=0;src.connect(node).connect(mute).connect(ac.destination);me.node=node;
+ const send=x=>{me.fed+=x.length;W.postMessage({type:'pcm',data:x},[x.buffer])};node.port.onmessage=({data:x})=>{let s=0;for(const v of x)s+=v*v;const db=10*Math.log10(s/x.length+1e-10);$('lev').firstElementChild.style.width=Math.max(0,Math.min(100,(db+60)*1.9))+'%';me.quiet=db<-42?(me.quiet||0)+1:0;if(loaded&&me.quiet===60)msg('שומעים חלש. כדאי לקרב את הטלפון.');if(loaded&&me.quiet===0&&$('msg').textContent.startsWith('שומעים'))msg('');me.started?send(x):me.q.push(x)};
+ me.tick=setInterval(()=>{r.dur=(Date.now()-at)/1000;$('clock').textContent=clock(r.dur)},500);me.saver=setInterval(()=>saveRec({...r,segs:[...r.segs,...(me.tail?[me.tail]:[])]}).catch(()=>{}),5000);
+ st.getAudioTracks()[0].onended=()=>R===me&&finish();ac.onstatechange=()=>{if(R===me&&ac.state==='interrupted')msg('ההקלטה הופסקה על ידי הטלפון. לוחצים לעצור ושומרים.')};
+ me.f=m=>{if(m.id!==id)return;if(m.type==='partial'){r.segs=m.segs;me.tail=m.tail;if(!me.stopping)draw(m.segs,m.tail);else msg('משלים את התמלול… '+Math.round(m.at/r.dur*100)+'%')}else if(m.type==='done'){r.segs=m.segs;me.done()}};L.add(me.f);me.fin=new Promise(k=>me.done=k);
+ engine().then(()=>{W.postMessage({type:'start',id});me.q.splice(0).forEach(send);me.started=true;if(me.stopping)W.postMessage({type:'end'})},()=>{me.fail=true;msg('מנוע התמלול לא נטען. השמע נשמר ואפשר לתמלל אותו אחר כך.');me.done()})};
+const finish=async()=>{const me=R;if(!me||me.stopping)return;me.stopping=true;$('go').disabled=true;msg('שומר…');clearInterval(me.tick);clearInterval(me.saver);const r=me.r;r.dur=(Date.now()-me.t0)/1000;
+ await new Promise(k=>{if(!me.mr||me.mr.state==='inactive')return k();me.mr.onstop=k;me.mr.stop()});await me.writes;await new Promise(k=>setTimeout(k,250));me.st.getTracks().forEach(t=>t.stop());me.ac.close();if(me.started)W.postMessage({type:'end'});
+ await me.fin;L.delete(me.f);r.live=false;r.title=title(r.segs,r.at);await saveRec(r);me.lock?.release?.().catch(()=>{});R=null;document.body.classList.remove('rec');$('go').textContent='להקליט';$('go').disabled=false;$('lev').hidden=true;$('vlive').hidden=true;msg(me.fail?'השמע נשמר. התמלול ייכתב כשיהיה חיבור.':'');open(r.id)};
+$('go').onclick=()=>{if(R)finish();else begin().catch(e=>{msg('ההקלטה לא התחילה: '+(e.message||e));console.error(e);if(R){R.done?.();finish()}})};
+document.addEventListener('visibilitychange',async()=>{if(!R||document.hidden)return;R.ac.resume?.();try{R.lock=await navigator.wakeLock?.request('screen')}catch{}});
+/* transcribe stored or chosen audio */
+const fromBlob=async(r,blob)=>{const x=await(async()=>{const C=self.OfflineAudioContext||self.webkitOfflineAudioContext,b=await new C(1,1,16000).decodeAudioData(await blob.arrayBuffer());return b.getChannelData(0)})();r.dur=x.length/16000;await engine();return new Promise((ok,no)=>{const id=r.id+Math.random();let at=0,out=0;const next=()=>{while(out<4&&at<x.length){W.postMessage({type:'pcm',data:x.slice(at,at+20480)});at+=20480;out++}if(at>=x.length&&at<1/0){at=1/0;W.postMessage({type:'end'})}};const kick=setInterval(()=>{out=0;next()},1500);const f=m=>{if(m.type==='error'){clearInterval(kick);L.delete(f);no(m)}else if(m.id!==id)return;else if(m.type==='partial'){msg('מתמלל… '+Math.min(99,Math.round(m.at/r.dur*100))+'%');out=Math.max(0,out-1);next()}else if(m.type==='done'){clearInterval(kick);L.delete(f);r.segs=m.segs;msg('');ok()}};L.add(f);W.postMessage({type:'start',id});next()})};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||R)return;const at=f.lastModified||Date.now(),r={id:Date.now().toString(36),title:f.name.replace(/\.[^.]+$/,''),at,dur:0,segs:[],mime:f.type};$('go').disabled=true;msg('פותח את הקובץ…');try{await fromBlob(r,f);await saveRec(r);await tx('audio','readwrite',s=>s.put(f,[r.id,0]));open(r.id)}catch(x){msg('לא הצלחתי לתמלל את הקובץ הזה.')}finally{$('go').disabled=false}};
+/* archive */
+let cur=null,url=null;
+const list=async()=>{const q=$('q').value.trim(),rs=(await all()).sort((a,b)=>b.at-a.at),out=[];for(const r of rs){const s=q&&r.segs.find(s=>s.x.includes(q));if(q&&!s&&!r.title.includes(q))continue;const b=el('button','sp c'+[...r.id].reduce((a,c)=>a+c.charCodeAt(0),0)%4);b.append(el('b','',r.title),el('span','',clock(r.dur)),el('i','',when(r.at)+(s?' · '+s.x.slice(0,90):'')));b.onclick=()=>open(r.id);out.push(b)}$('list').replaceChildren(...(out.length?out:[el('p','m',q?'לא נמצא.':'ההקלטה הראשונה שלך תופיע כאן.')]));$('lab').textContent=(rs[0]?.title||'קלטת חדשה').slice(0,24)};
+const text=r=>r.title+'\n'+when(r.at)+'\n\n'+lines(r),lines=r=>r.segs.map(s=>'['+clock(s.t)+'] '+s.x).join('\n');
+const open=async id=>{const r=cur=(await all()).find(x=>x.id===id);if(!r)return;$('vlist').hidden=$('vlive').hidden=true;$('vitem').hidden=false;$('ttl').value=r.title;$('meta').textContent=when(r.at)+' · '+clock(r.dur);$('hint').textContent='';if(url)URL.revokeObjectURL(url);const p=await audio(id);$('au').hidden=!p.length;if(p.length){r.blob=new Blob(p,{type:(r.mime||p[0].type||'').split(';')[0]});$('au').src=url=URL.createObjectURL(r.blob)}
+ const rows=r.segs.map(s=>{const d=el('div','sg'),b=el('button','',clock(s.t)),t=el('p','',s.x);b.setAttribute('aria-label','לנגן מ־'+clock(s.t));b.onclick=()=>{$('au').currentTime=s.t;$('au').play()};t.contentEditable='true';t.onblur=()=>{const v=t.textContent.trim();if(v&&v!==s.x){s.x=v;keep()}};d.append(b,t);return d});if(!rows.length&&p.length){const b=el('button','go','לתמלל עכשיו');b.onclick=async()=>{b.disabled=true;try{await fromBlob(r,r.blob);r.title=title(r.segs,r.at);await keep();open(r.id)}catch{msg('התמלול לא הצליח.');b.disabled=false}};rows.push(el('p','',r.live?'ההקלטה נקטעה באמצע, אבל השמע נשמר.':'לא נשמע דיבור בהקלטה.'),b)}$('segs').replaceChildren(...rows);scrollTo(0,$('vitem').offsetTop-10);list()};
+const keep=()=>{const{blob,...r}=cur;return saveRec(r)};
+$('ttl').onchange=()=>{cur.title=$('ttl').value.trim()||cur.title;keep().then(list)};$('q').oninput=list;$('back').onclick=()=>{$('au').pause();$('vitem').hidden=true;$('vlist').hidden=false;msg('');list()};
+$('side').onclick=async()=>{try{await navigator.clipboard.writeText(lines(cur));$('hint').textContent='התמלול הועתק. בצד ב׳: הקלטה חדשה, הדבקה, לשמור ולסכם.';setTimeout(()=>{location.href=SIDE+'#add'},900)}catch{$('hint').textContent='ההעתקה נחסמה. אפשר להשתמש בשיתוף.'}};
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:cur.title,text:text(cur)});else{await navigator.clipboard.writeText(text(cur));$('hint').textContent='התמלול הועתק.'}}catch{}};
+$('dl').onclick=()=>{if(!cur.blob)return;const a=el('a');a.href=url;a.download=cur.title.replace(/[^\p{L}\p{N} _-]/gu,'')+(/mp4|m4a/.test(cur.blob.type)?'.m4a':'.webm');a.click()};
+let sure=0;$('del').onclick=async()=>{if(!sure){sure=1;$('del').textContent='בטוח? למחוק';setTimeout(()=>{sure=0;$('del').textContent='למחוק'},3500);return}const id=cur.id;await tx('recs','readwrite',s=>s.delete(id));await tx('audio','readwrite',s=>s.delete(range(id)));$('back').click()};
+list();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
